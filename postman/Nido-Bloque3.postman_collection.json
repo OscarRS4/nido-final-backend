@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Nido - Bloque 3 (contratos, cuotas y pagos)",
-    "description": "HU08 registrar contrato y generar cuotas, HU09 registrar pago, HU15-HU17 consultas, HU18 finalizar/rescindir contrato, HU19 anular pago.\n\n1. Cambiar baseUrl (local: http://localhost:8091, o la URL del backend en Render).\n2. Llenar login y password con un usuario ADMIN o JEFE.\n3. Ejecutar 00 Login: el token se guarda solo.\n4. Ajustar idInmueble, idInquilino, idContrato, idCuota e idPago según los datos.",
+    "name": "Nido - Bloque 3 (contratos, cuotas, pagos e IA)",
+    "description": "HU08 registrar contrato y generar cuotas, HU09 registrar pago, HU15-HU17 consultas, HU18 finalizar/rescindir contrato, HU19 anular pago, HU32 IA de riesgo de morosidad.\n\n1. Cambiar baseUrl (local: http://localhost:8091, o la URL del backend en Render).\n2. Llenar login y password con un usuario ADMIN o JEFE.\n3. Ejecutar 00 Login: el token se guarda solo.\n4. Ajustar idInmueble, idInquilino, idContrato, idCuota e idPago según los datos.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -662,6 +662,75 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Responde 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HU32 IA - Riesgo de morosidad",
+      "item": [
+        {
+          "name": "Riesgo de todos los contratos vigentes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ia/riesgoMorosidad",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ia",
+                "riesgoMorosidad"
+              ]
+            },
+            "description": "Entrena un Naive Bayes con las cuotas ya vencidas y estima la probabilidad (%) de que cada contrato vigente no pague a tiempo su próxima cuota."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Trae el modelo entrenado', () => pm.expect(r.modelo.algoritmo).to.include('Naive Bayes'));",
+                  "pm.test('Ordenado de mayor a menor riesgo', () => { const p = r.contratos.map(c => c.probabilidad); pm.expect(p).to.eql([...p].sort((a, b) => b - a)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Riesgo de un contrato",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ia/riesgoMorosidad/{{idContrato}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ia",
+                "riesgoMorosidad",
+                "{{idContrato}}"
+              ]
+            },
+            "description": "Nivel BAJO, MEDIO o ALTO, factores usados y recomendación."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 o 404 si no está vigente', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
                 ]
               }
             }
