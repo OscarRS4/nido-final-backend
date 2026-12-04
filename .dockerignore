@@ -1,0 +1,7 @@
+.git
+target
+bin
+.idea
+.settings
+.env*
+*PRIVADO*
