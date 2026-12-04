@@ -163,6 +163,15 @@ public class SecurityConfig {
                                 "/api/pago/**"
                         ).hasAnyAuthority("ADMIN", "JEFE")
 
+                        // HU08: solo ADMIN y JEFE registran contratos,
+                        // inmuebles y tipos de inmueble (ASISTENTE solo consulta)
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/contrato",
+                                "/api/inmueble",
+                                "/api/tipoInmueble"
+                        ).hasAnyAuthority("ADMIN", "JEFE")
+
                         .requestMatchers(
                                 HttpMethod.PATCH,
                                 "/api/propietario/**",
