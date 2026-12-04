@@ -191,7 +191,8 @@ public class SecurityConfig {
                                 "/api/cuota/**",
                                 "/api/pago",
                                 "/api/pago/**",
-                                "/api/dashboard/**")
+                                "/api/dashboard/**",
+                                "/api/ia/**")
                         .hasAnyAuthority(
                                 "ADMIN",
                                 "JEFE",
